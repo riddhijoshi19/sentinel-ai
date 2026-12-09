@@ -37,7 +37,9 @@ class PrometheusClient:
             base_url=self.base_url,
             timeout=self.timeout,
             follow_redirects=False,
-            headers={"Authorization": f"Bearer {self.bearer_token}"} if self.bearer_token else None,
+            headers={"Authorization": f"Bearer {self.bearer_token}"}
+            if self.bearer_token
+            else None,
         ) as client:
             response = await client.get(
                 "/api/v1/query",

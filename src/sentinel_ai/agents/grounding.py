@@ -31,7 +31,9 @@ def validate_report_deterministically(
         if claim.numeric_value is not None and not math.isfinite(claim.numeric_value):
             errors.append(f"Claim {claim.claim_id} has non-finite numeric_value.")
 
-        if claim.numeric_value is not None and (not claim.metric_name or not claim.unit):
+        if claim.numeric_value is not None and (
+            not claim.metric_name or not claim.unit
+        ):
             errors.append(
                 f"Claim {claim.claim_id} has numeric_value without metric_name or unit."
             )
@@ -56,7 +58,11 @@ def validate_report_deterministically(
                     f"mismatches evidence {ev_id} service '{ev.service}'."
                 )
 
-            if claim.metric_name and ev.metric_name and claim.metric_name != ev.metric_name:
+            if (
+                claim.metric_name
+                and ev.metric_name
+                and claim.metric_name != ev.metric_name
+            ):
                 errors.append(
                     f"Claim {claim.claim_id} metric '{claim.metric_name}' "
                     f"mismatches evidence {ev_id} metric '{ev.metric_name}'."

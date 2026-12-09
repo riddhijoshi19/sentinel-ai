@@ -1,12 +1,21 @@
-import os
 import argparse
 import json
+import os
 
 from mcp.server.fastmcp import FastMCP
-from mcp.types import ToolAnnotations
 from mcp.server.transport_security import TransportSecuritySettings
+from mcp.types import ToolAnnotations
 
 from sentinel_ai.core.config import get_settings
+from sentinel_ai.integrations.github import (
+    GitHubClient,
+)
+from sentinel_ai.integrations.jaeger import (
+    JaegerClient,
+)
+from sentinel_ai.integrations.loki import (
+    LokiClient,
+)
 from sentinel_ai.integrations.prometheus import (
     PrometheusClient,
 )
@@ -14,23 +23,10 @@ from sentinel_ai.tools.diagnostics import (
     build_diagnostic_tools,
 )
 
-from sentinel_ai.integrations.jaeger import (
-    JaegerClient,
-)
-
-from sentinel_ai.integrations.loki import (
-    LokiClient,
-)
-
-from sentinel_ai.integrations.github import (
-    GitHubClient,
-)
-
 mcp = FastMCP(
     "Sentinel Observability",
     instructions=(
-        "Read-only diagnostic capabilities "
-        "for the registered payment service."
+        "Read-only diagnostic capabilities for the registered payment service."
     ),
     host=os.getenv("SENTINEL_MCP_BIND_HOST", "127.0.0.1"),
     port=8002,
@@ -53,10 +49,7 @@ async def execute_diagnostic(
         timeout=settings.tool_timeout_seconds,
     )
 
-    tools = {
-        tool.name: tool
-        for tool in build_diagnostic_tools(prometheus)
-    }
+    tools = {tool.name: tool for tool in build_diagnostic_tools(prometheus)}
 
     if tool_name not in tools:
         raise ValueError("Unregistered diagnostic tool")
@@ -64,9 +57,7 @@ async def execute_diagnostic(
     try:
         result = await tools[tool_name].ainvoke({})
     except Exception as error:
-        raise RuntimeError(
-            "Diagnostic evidence unavailable"
-        ) from error
+        raise RuntimeError("Diagnostic evidence unavailable") from error
 
     if not isinstance(result, str):
         raise TypeError("Unexpected diagnostic result")
@@ -85,9 +76,7 @@ async def get_payment_error_rate() -> str:
     """Retrieve the payment service HTTP 500
     error percentage over the last minute."""
 
-    return await execute_diagnostic(
-        "get_payment_error_rate"
-    )
+    return await execute_diagnostic("get_payment_error_rate")
 
 
 @mcp.tool(
@@ -101,9 +90,7 @@ async def get_payment_latency() -> str:
     """Retrieve estimated P95 payment request
     latency in seconds over the last minute."""
 
-    return await execute_diagnostic(
-        "get_payment_latency"
-    )
+    return await execute_diagnostic("get_payment_latency")
 
 
 @mcp.tool(
@@ -117,14 +104,10 @@ async def get_payment_dependency_failures() -> str:
     """Retrieve payment dependency failure
     rates over the last minute."""
 
-    return await execute_diagnostic(
-        "get_payment_dependency_failures"
-    )
+    return await execute_diagnostic("get_payment_dependency_failures")
 
 
-@mcp.resource(
-    "sentinel://services/payment-service"
-)
+@mcp.resource("sentinel://services/payment-service")
 def payment_service_metadata() -> str:
     """Return registered payment service metadata."""
 
@@ -171,6 +154,7 @@ def main() -> None:
     else:
         mcp.run(transport="streamable-http")
 
+
 @mcp.tool(
     annotations=ToolAnnotations(
         readOnlyHint=True,
@@ -195,12 +179,10 @@ async def get_failed_payment_traces() -> str:
         {
             "source": "jaeger",
             "lookback_minutes": 15,
-            "traces": [
-                item.model_dump(mode="json")
-                for item in evidence
-            ],
+            "traces": [item.model_dump(mode="json") for item in evidence],
         }
     )
+
 
 @mcp.tool(
     annotations=ToolAnnotations(
@@ -221,20 +203,16 @@ async def get_payment_trace_logs(
         timeout=settings.tool_timeout_seconds,
     )
 
-    evidence = await client.get_trace_logs(
-        trace_id=trace_id
-    )
+    evidence = await client.get_trace_logs(trace_id=trace_id)
 
     return json.dumps(
         {
             "source": "loki",
             "trace_id": trace_id,
-            "logs": [
-                item.model_dump(mode="json")
-                for item in evidence
-            ],
+            "logs": [item.model_dump(mode="json") for item in evidence],
         }
     )
+
 
 @mcp.tool(
     annotations=ToolAnnotations(
@@ -258,11 +236,7 @@ async def get_recent_repository_changes() -> str:
             }
         )
 
-    token = (
-        settings.github_token.get_secret_value()
-        if settings.github_token
-        else None
-    )
+    token = settings.github_token.get_secret_value() if settings.github_token else None
 
     client = GitHubClient(
         repository=settings.github_repository,
@@ -276,10 +250,7 @@ async def get_recent_repository_changes() -> str:
         {
             "source": "github",
             "lookback_hours": 24,
-            "commits": [
-                item.model_dump(mode="json")
-                for item in evidence
-            ],
+            "commits": [item.model_dump(mode="json") for item in evidence],
         }
     )
 

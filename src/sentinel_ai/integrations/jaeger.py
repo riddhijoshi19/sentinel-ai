@@ -9,7 +9,6 @@ from sentinel_ai.schemas.evidence import (
 
 
 class JaegerClient:
-
     def __init__(
         self,
         base_url: str,
@@ -36,10 +35,7 @@ class JaegerClient:
 
         end = time.time_ns() // 1000
 
-        start = (
-            end
-            - lookback_minutes * 60 * 1_000_000
-        )
+        start = end - lookback_minutes * 60 * 1_000_000
 
         params = {
             "service": service,
@@ -53,7 +49,6 @@ class JaegerClient:
             timeout=self.timeout,
             follow_redirects=False,
         ) as client:
-
             response = await client.get(
                 f"{self.base_url}/api/traces",
                 params=params,
@@ -66,24 +61,15 @@ class JaegerClient:
         evidence = []
 
         for item in payload.get("data", []):
-
             spans = []
 
             for span in item.get("spans", []):
-
-                tags = {
-                    tag["key"]: tag["value"]
-                    for tag in span.get("tags", [])
-                }
+                tags = {tag["key"]: tag["value"] for tag in span.get("tags", [])}
 
                 failed = (
                     tags.get("error") is True
-                    or str(
-                        tags.get("error")
-                    ).lower() == "true"
-                    or tags.get(
-                        "otel.status_code"
-                    ) == "ERROR"
+                    or str(tags.get("error")).lower() == "true"
+                    or tags.get("otel.status_code") == "ERROR"
                 )
 
                 if not failed:
@@ -92,12 +78,8 @@ class JaegerClient:
                 spans.append(
                     SpanEvidence(
                         span_id=span["spanID"],
-                        operation=span[
-                            "operationName"
-                        ],
-                        duration_ms=(
-                            span["duration"] / 1000
-                        ),
+                        operation=span["operationName"],
+                        duration_ms=(span["duration"] / 1000),
                         failed=True,
                     )
                 )

@@ -23,7 +23,6 @@ def calculate_cost_usd(
     """Calculate USD cost from token usage, returning None if usage is unavailable."""
     if not usage.available:
         return None
-    return (
-        (usage.prompt_tokens / 1000.0) * input_cost_per_1k
-        + (usage.completion_tokens / 1000.0) * output_cost_per_1k
-    )
+    return (usage.prompt_tokens / 1000.0) * input_cost_per_1k + (
+        usage.completion_tokens / 1000.0
+    ) * output_cost_per_1k

@@ -20,11 +20,16 @@ async def lifespan(app: FastAPI):
 
     if settings.environment == "production" and (
         settings.operator_password_hash is None
-        or not settings.operator_password_hash.get_secret_value().startswith("$argon2id$")
+        or not settings.operator_password_hash.get_secret_value().startswith(
+            "$argon2id$"
+        )
         or len(settings.jwt_secret_key.get_secret_value()) < 32
-        or settings.jwt_secret_key.get_secret_value() == "dev-insecure-secret-change-in-prod"
+        or settings.jwt_secret_key.get_secret_value()
+        == "dev-insecure-secret-change-in-prod"
     ):
-        raise RuntimeError("Production requires an operator password hash and a strong JWT signing secret.")
+        raise RuntimeError(
+            "Production requires an operator password hash and a strong JWT signing secret."
+        )
     configure_logging(settings.log_level)
 
     logger.info(

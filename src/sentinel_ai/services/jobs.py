@@ -51,7 +51,9 @@ class JobStore:
 
     def create(self, job: InvestigationJob) -> InvestigationJob:
         self._jobs[job.incident_id] = job
-        self.append_event(job.incident_id, "investigation_queued", {"service": job.service})
+        self.append_event(
+            job.incident_id, "investigation_queued", {"service": job.service}
+        )
         return job
 
     def get(self, incident_id: str) -> InvestigationJob | None:

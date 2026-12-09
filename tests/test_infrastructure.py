@@ -69,14 +69,25 @@ def test_expired_and_invalid_signature_tokens():
 
 
 def test_job_lifecycle_report_ready_without_approval_and_can_rerun(monkeypatch):
-    monkeypatch.setattr("sentinel_ai.api.incidents.create_chat_model", lambda _: object())
-    monkeypatch.setattr("sentinel_ai.api.incidents.load_observability_tools", AsyncMock(return_value=[]))
-    graph = SimpleNamespace(ainvoke=AsyncMock(return_value={
-        "grounding_result": GroundingResult(
-            factual_summary="Payment errors were reported.", status="insufficient_evidence",
-        ),
-    }))
-    monkeypatch.setattr("sentinel_ai.api.incidents.build_autonomous_graph", lambda **_: graph)
+    monkeypatch.setattr(
+        "sentinel_ai.api.incidents.create_chat_model", lambda _: object()
+    )
+    monkeypatch.setattr(
+        "sentinel_ai.api.incidents.load_observability_tools", AsyncMock(return_value=[])
+    )
+    graph = SimpleNamespace(
+        ainvoke=AsyncMock(
+            return_value={
+                "grounding_result": GroundingResult(
+                    factual_summary="Payment errors were reported.",
+                    status="insufficient_evidence",
+                ),
+            }
+        )
+    )
+    monkeypatch.setattr(
+        "sentinel_ai.api.incidents.build_autonomous_graph", lambda **_: graph
+    )
     root = "/api/v1/incidents"
     body = {"service": "payment-service", "description": "Payment latency spike"}
     with TestClient(app) as client:
@@ -98,7 +109,12 @@ def test_job_lifecycle_report_ready_without_approval_and_can_rerun(monkeypatch):
         assert report["status"] == "completed"
         assert report["conclusion"] == "Payment errors were reported."
         assert "review_status" not in report
-        assert client.post(f"{resource}/review", json={"decision": "approved"}, headers=auth).status_code == 404
+        assert (
+            client.post(
+                f"{resource}/review", json={"decision": "approved"}, headers=auth
+            ).status_code
+            == 404
+        )
         sse = client.get(f"{resource}/events", headers=auth)
         assert "investigation_queued" in sse.text
         assert "investigation_completed" in sse.text

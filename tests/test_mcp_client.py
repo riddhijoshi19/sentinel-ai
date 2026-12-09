@@ -63,9 +63,7 @@ def test_rejects_unapproved_tools():
         delete_database,
     ]
 
-    approved = validate_observability_tools(
-        discovered
-    )
+    approved = validate_observability_tools(discovered)
 
     names = {tool.name for tool in approved}
 
@@ -78,9 +76,7 @@ def test_rejects_missing_required_tools():
         RuntimeError,
         match="Required MCP tools are missing",
     ):
-        validate_observability_tools(
-            make_test_tools()[:2]
-        )
+        validate_observability_tools(make_test_tools()[:2])
 
 
 def test_rejects_duplicate_tool_names():
@@ -90,24 +86,18 @@ def test_rejects_duplicate_tool_names():
         ValueError,
         match="Duplicate MCP tool names",
     ):
-        validate_observability_tools(
-            [*tools, tools[0]]
-        )
+        validate_observability_tools([*tools, tools[0]])
 
 
 @pytest.mark.asyncio
 async def test_loads_approved_mcp_tools():
 
     with patch(
-        "sentinel_ai.integrations.mcp_client."
-        "MultiServerMCPClient"
+        "sentinel_ai.integrations.mcp_client.MultiServerMCPClient"
     ) as client_class:
-
         client = client_class.return_value
 
-        client.get_tools = AsyncMock(
-            return_value=make_test_tools()
-        )
+        client.get_tools = AsyncMock(return_value=make_test_tools())
 
         tools = await load_observability_tools(
             url="http://127.0.0.1:8002/mcp",
@@ -116,6 +106,4 @@ async def test_loads_approved_mcp_tools():
 
         assert len(tools) == 6
 
-        client.get_tools.assert_awaited_once_with(
-            server_name="observability"
-        )
+        client.get_tools.assert_awaited_once_with(server_name="observability")

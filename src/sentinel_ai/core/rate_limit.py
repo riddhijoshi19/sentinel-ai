@@ -14,7 +14,9 @@ class RedisRateLimiter:
     causing a full API outage, while logging/tracking the degradation.
     """
 
-    def __init__(self, redis_client: Redis | None, limit: int, window_seconds: int = 60):
+    def __init__(
+        self, redis_client: Redis | None, limit: int, window_seconds: int = 60
+    ):
         self.redis = redis_client
         self.limit = limit
         self.window_seconds = window_seconds

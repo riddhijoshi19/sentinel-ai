@@ -82,7 +82,9 @@ def build_evidence_registry(
 
         if content_hash in by_hash:
             existing = by_hash[content_hash]
-            call_ids = list(existing.metadata.get("tool_call_ids", [existing.tool_call_id]))
+            call_ids = list(
+                existing.metadata.get("tool_call_ids", [existing.tool_call_id])
+            )
             if tool_call_id and tool_call_id not in call_ids:
                 call_ids.append(tool_call_id)
             existing.metadata["tool_call_ids"] = call_ids
@@ -95,7 +97,9 @@ def build_evidence_registry(
         record = TrustedEvidenceRecord(
             evidence_id=f"ev_{content_hash[:12]}",
             source=source,
-            service=parsed.get("service") if isinstance(parsed.get("service"), str) else None,
+            service=parsed.get("service")
+            if isinstance(parsed.get("service"), str)
+            else None,
             observation=observation,
             metric_name=(
                 parsed.get("metric_name")

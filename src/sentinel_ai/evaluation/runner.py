@@ -99,14 +99,18 @@ async def evaluate_case(
                     )
                     if det_errors:
                         abstained = True
-                        output_text = "Insufficient evidence: deterministic validation failed."
+                        output_text = (
+                            "Insufficient evidence: deterministic validation failed."
+                        )
                     elif variant == "V3":
                         _, v_errors = await verify_report_semantically(
                             verifier_model or model, report, registry_list
                         )
                         if v_errors:
                             abstained = True
-                            output_text = "Insufficient evidence: semantic verification failed."
+                            output_text = (
+                                "Insufficient evidence: semantic verification failed."
+                            )
                         else:
                             output_text = render_factual_summary(report, registry_map)
                     else:

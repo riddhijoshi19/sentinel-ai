@@ -43,7 +43,9 @@ def validate_verification_result(
             errors.append(f"Duplicate verdict for claim_id: {verdict.claim_id}")
         seen_ids.add(verdict.claim_id)
         if verdict.claim_id not in expected_ids:
-            errors.append(f"Unexpected verdict for unknown claim_id: {verdict.claim_id}")
+            errors.append(
+                f"Unexpected verdict for unknown claim_id: {verdict.claim_id}"
+            )
 
     missing = expected_ids - seen_ids
     for claim_id in sorted(missing):
@@ -83,6 +85,8 @@ async def verify_report_semantically(
         if v.verdict in ("unsupported", "contradicted")
     ]
     if bad_verdicts or not result.overall_supported:
-        return result, bad_verdicts or [result.feedback or "Semantic verification marked report as unsupported."]
+        return result, bad_verdicts or [
+            result.feedback or "Semantic verification marked report as unsupported."
+        ]
 
     return result, []

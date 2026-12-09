@@ -11,10 +11,7 @@ from sentinel_ai.integrations.github import (
 def test_invalid_repository_rejected():
 
     with pytest.raises(ValueError):
-
-        GitHubClient(
-            repository="https://example.com"
-        )
+        GitHubClient(repository="https://example.com")
 
 
 @pytest.mark.asyncio
@@ -25,14 +22,9 @@ async def test_recent_commits():
             "sha": "a" * 40,
             "commit": {
                 "message": "Update database settings",
-                "committer": {
-                    "date": "2026-12-08T10:00:00Z"
-                },
+                "committer": {"date": "2026-12-08T10:00:00Z"},
             },
-            "html_url": (
-                "https://github.com/example/"
-                "sentinel-ai/commit/" + "a" * 40
-            ),
+            "html_url": ("https://github.com/example/sentinel-ai/commit/" + "a" * 40),
         }
     ]
 
@@ -45,23 +37,12 @@ async def test_recent_commits():
         ),
     )
 
-    with patch(
-        "sentinel_ai.integrations.github."
-        "httpx.AsyncClient"
-    ) as client_class:
+    with patch("sentinel_ai.integrations.github.httpx.AsyncClient") as client_class:
+        client = client_class.return_value.__aenter__.return_value
 
-        client = (
-            client_class.return_value
-            .__aenter__.return_value
-        )
+        client.get = AsyncMock(return_value=response)
 
-        client.get = AsyncMock(
-            return_value=response
-        )
-
-        github = GitHubClient(
-            repository="example/sentinel-ai"
-        )
+        github = GitHubClient(repository="example/sentinel-ai")
 
         commits = await github.get_recent_commits()
 

@@ -152,9 +152,7 @@ async def investigate_incident(
     incident_id = str(uuid4())
 
     try:
-        async with asyncio.timeout(
-            settings.request_timeout_seconds
-        ):
+        async with asyncio.timeout(settings.request_timeout_seconds):
             tools = await load_observability_tools(
                 url=settings.observability_mcp_url,
                 timeout=settings.mcp_timeout_seconds,
@@ -174,13 +172,8 @@ async def investigate_incident(
                     "messages": [],
                     "agent_steps": 0,
                 },
-                config={
-                    "recursion_limit": (
-                        2 * settings.max_agent_steps + 15
-                    )
-                },
+                config={"recursion_limit": (2 * settings.max_agent_steps + 15)},
             )
-                
 
         evidence = [
             EvidenceRecord(
@@ -280,7 +273,9 @@ async def _execute_investigation_job(
         async with asyncio.timeout(settings.request_timeout_seconds):
             if job.target_id == "custom":
                 if settings.custom_mcp_url is None:
-                    raise RuntimeError("Custom monitoring connection is not configured.")
+                    raise RuntimeError(
+                        "Custom monitoring connection is not configured."
+                    )
                 tools = await load_observability_tools(
                     url=settings.custom_mcp_url,
                     timeout=settings.mcp_timeout_seconds,
@@ -392,15 +387,23 @@ async def list_targets(
     _user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict:
-    targets = [{
-        "id": "demo", "label": "Payment demo", "service": "payment-service",
-        "signals": ["Metrics", "Logs", "Traces"],
-    }]
+    targets = [
+        {
+            "id": "demo",
+            "label": "Payment demo",
+            "service": "payment-service",
+            "signals": ["Metrics", "Logs", "Traces"],
+        }
+    ]
     if settings.custom_mcp_url:
-        targets.append({
-            "id": "custom", "label": "Connected service", "service": settings.custom_service,
-            "signals": ["Metrics"],
-        })
+        targets.append(
+            {
+                "id": "custom",
+                "label": "Connected service",
+                "service": settings.custom_service,
+                "signals": ["Metrics"],
+            }
+        )
     return {"targets": targets}
 
 
@@ -417,7 +420,10 @@ async def submit_investigation_job(
 ) -> JobAcceptedResponse:
     if incident.target_id == "custom":
         if not settings.custom_mcp_url or incident.service != settings.custom_service:
-            raise HTTPException(status_code=400, detail="Custom target is not configured for this service.")
+            raise HTTPException(
+                status_code=400,
+                detail="Custom target is not configured for this service.",
+            )
     elif incident.service != "payment-service":
         raise HTTPException(status_code=400, detail="Service is not registered.")
     incident_id = str(uuid4())
@@ -512,7 +518,9 @@ async def cancel_investigation(
             status_code=409,
             detail=f"Cannot cancel investigation in status '{job.status}'.",
         )
-    store.append_event(incident_id, "investigation_cancelled", {"cancelled_by": user.user_id})
+    store.append_event(
+        incident_id, "investigation_cancelled", {"cancelled_by": user.user_id}
+    )
     return JobStatusResponse(
         incident_id=job.incident_id,
         status=job.status,

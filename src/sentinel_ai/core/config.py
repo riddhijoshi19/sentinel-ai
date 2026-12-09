@@ -74,12 +74,20 @@ class Settings(BaseSettings):
     github_token: SecretStr | None = None
 
     custom_mcp_url: str | None = None
-    custom_service: str = Field(default="booking-service", pattern=r"^[a-zA-Z0-9_.-]{1,100}$")
+    custom_service: str = Field(
+        default="booking-service", pattern=r"^[a-zA-Z0-9_.-]{1,100}$"
+    )
     custom_prometheus_url: str | None = None
     custom_prometheus_token: SecretStr | None = None
-    custom_prometheus_job: str = Field(default="booking-service", min_length=1, max_length=100)
-    custom_request_counter: str = Field(default="http_requests_total", pattern=r"^[a-zA-Z_:][a-zA-Z0-9_:]*$")
-    custom_status_label: str = Field(default="status", pattern=r"^[a-zA-Z_][a-zA-Z0-9_]*$")
+    custom_prometheus_job: str = Field(
+        default="booking-service", min_length=1, max_length=100
+    )
+    custom_request_counter: str = Field(
+        default="http_requests_total", pattern=r"^[a-zA-Z_:][a-zA-Z0-9_:]*$"
+    )
+    custom_status_label: str = Field(
+        default="status", pattern=r"^[a-zA-Z_][a-zA-Z0-9_]*$"
+    )
     operator_username: str = "operator"
     operator_password_hash: SecretStr | None = None
 
@@ -100,9 +108,8 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     return Settings()
 
-observability_mcp_url: str = (
-    "http://127.0.0.1:8002/mcp"
-)
+
+observability_mcp_url: str = "http://127.0.0.1:8002/mcp"
 
 mcp_timeout_seconds: float = Field(
     default=15.0,

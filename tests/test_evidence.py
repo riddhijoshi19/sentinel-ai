@@ -1,5 +1,4 @@
 import pytest
-
 from pydantic import ValidationError
 
 from sentinel_ai.schemas.evidence import (
@@ -11,7 +10,6 @@ from sentinel_ai.schemas.evidence import (
 def test_negative_duration_is_rejected():
 
     with pytest.raises(ValidationError):
-
         SpanEvidence(
             span_id="123",
             operation="database.query",
@@ -23,7 +21,6 @@ def test_negative_duration_is_rejected():
 def test_invalid_source_is_rejected():
 
     with pytest.raises(ValidationError):
-
         TraceEvidence(
             source="unknown",
             trace_id="abc",

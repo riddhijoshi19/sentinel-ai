@@ -1,38 +1,29 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 
 class SpanEvidence(BaseModel):
-
     span_id: str
     operation: str
 
-    duration_ms: float = Field(
-        ge=0
-    )
+    duration_ms: float = Field(ge=0)
 
     failed: bool
 
 
 class TraceEvidence(BaseModel):
-
     source: Literal["jaeger"] = "jaeger"
 
     trace_id: str
     service: str
     spans: list[SpanEvidence]
 
-    collected_at: datetime = Field(
-        default_factory=lambda: datetime.now(
-            timezone.utc
-        )
-    )
+    collected_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class LogEvidence(BaseModel):
-
     source: Literal["loki"] = "loki"
 
     timestamp_ns: int
@@ -42,7 +33,6 @@ class LogEvidence(BaseModel):
 
 
 class ChangeEvidence(BaseModel):
-
     source: Literal["github"] = "github"
 
     commit_sha: str

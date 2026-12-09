@@ -1,44 +1,34 @@
 import logging
-
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from fastapi import FastAPI
-
 from opentelemetry import trace
-from opentelemetry.sdk.resources import Resource
-
-from opentelemetry.sdk.trace import (
-    TracerProvider,
+from opentelemetry.exporter.otlp.proto.http._log_exporter import (
+    OTLPLogExporter,
 )
-
-from opentelemetry.sdk.trace.export import (
-    BatchSpanProcessor,
-)
-
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
     OTLPSpanExporter,
 )
-
+from opentelemetry.instrumentation.fastapi import (
+    FastAPIInstrumentor,
+)
+from opentelemetry.instrumentation.httpx import (
+    HTTPXClientInstrumentor,
+)
 from opentelemetry.sdk._logs import (
     LoggerProvider,
     LoggingHandler,
 )
-
 from opentelemetry.sdk._logs.export import (
     BatchLogRecordProcessor,
 )
-
-from opentelemetry.exporter.otlp.proto.http._log_exporter import (
-    OTLPLogExporter,
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import (
+    TracerProvider,
 )
-
-from opentelemetry.instrumentation.fastapi import (
-    FastAPIInstrumentor,
-)
-
-from opentelemetry.instrumentation.httpx import (
-    HTTPXClientInstrumentor,
+from opentelemetry.sdk.trace.export import (
+    BatchSpanProcessor,
 )
 
 
@@ -50,9 +40,7 @@ class TelemetryRuntime:
     logger: logging.Logger
 
     def shutdown(self) -> None:
-        self.logger.removeHandler(
-            self.log_handler
-        )
+        self.logger.removeHandler(self.log_handler)
 
         self.logger_provider.shutdown()
         self.tracer_provider.shutdown()
@@ -68,10 +56,7 @@ def configure_telemetry(
 
     parsed = urlparse(otlp_endpoint)
 
-    if (
-        parsed.scheme not in {"http", "https"}
-        or not parsed.hostname
-    ):
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
         raise ValueError("Invalid OTLP endpoint")
 
     endpoint = otlp_endpoint.rstrip("/")
@@ -83,9 +68,7 @@ def configure_telemetry(
         }
     )
 
-    tracer_provider = TracerProvider(
-        resource=resource
-    )
+    tracer_provider = TracerProvider(resource=resource)
 
     span_exporter = OTLPSpanExporter(
         endpoint=f"{endpoint}/v1/traces",
@@ -100,13 +83,9 @@ def configure_telemetry(
         )
     )
 
-    trace.set_tracer_provider(
-        tracer_provider
-    )
+    trace.set_tracer_provider(tracer_provider)
 
-    logger_provider = LoggerProvider(
-        resource=resource
-    )
+    logger_provider = LoggerProvider(resource=resource)
 
     log_exporter = OTLPLogExporter(
         endpoint=f"{endpoint}/v1/logs",
@@ -136,9 +115,7 @@ def configure_telemetry(
         excluded_urls="health,metrics",
     )
 
-    HTTPXClientInstrumentor().instrument(
-        tracer_provider=tracer_provider
-    )
+    HTTPXClientInstrumentor().instrument(tracer_provider=tracer_provider)
 
     return TelemetryRuntime(
         tracer_provider=tracer_provider,

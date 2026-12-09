@@ -39,8 +39,15 @@ async def login(
 ) -> TokenResponse:
     if settings.environment == "production":
         record = None
-        if payload.username == settings.operator_username and settings.operator_password_hash:
-            record = ("operator", "admin", settings.operator_password_hash.get_secret_value())
+        if (
+            payload.username == settings.operator_username
+            and settings.operator_password_hash
+        ):
+            record = (
+                "operator",
+                "admin",
+                settings.operator_password_hash.get_secret_value(),
+            )
     else:
         record = _DEV_USERS.get(payload.username)
     if record is None or not verify_password(payload.password, record[2]):
@@ -48,6 +55,8 @@ async def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password.",
         )
-    user = AuthenticatedUser(user_id=record[0], username=payload.username, role=record[1])
+    user = AuthenticatedUser(
+        user_id=record[0], username=payload.username, role=record[1]
+    )
     token = create_access_token(user, settings)
     return TokenResponse(access_token=token, role=user.role)

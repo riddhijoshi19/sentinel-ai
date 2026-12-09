@@ -70,7 +70,9 @@ def test_metrics_and_percentiles():
 
 
 def test_token_usage_and_cost_calculation():
-    u1 = TokenUsage(prompt_tokens=100, completion_tokens=50, total_tokens=150, available=True)
+    u1 = TokenUsage(
+        prompt_tokens=100, completion_tokens=50, total_tokens=150, available=True
+    )
     u2 = TokenUsage(available=False)
     agg = aggregate_token_usage([u1, u2])
     assert agg.available is True

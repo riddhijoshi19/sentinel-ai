@@ -65,9 +65,7 @@ def aggregate_case_results(cases: list[CaseResult]) -> AggregateMetrics:
 
     passed_count = sum(1 for c in cases if c.passed)
     error_count = sum(1 for c in cases if c.error is not None)
-    abstention_correct = sum(
-        1 for c in cases if c.abstained == c.expected_abstention
-    )
+    abstention_correct = sum(1 for c in cases if c.abstained == c.expected_abstention)
     answered = [c for c in cases if not c.abstained]
     avg_finding_recall = (
         sum(c.finding_recall for c in answered) / len(answered) if answered else 0.0

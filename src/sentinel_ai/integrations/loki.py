@@ -7,14 +7,10 @@ from sentinel_ai.schemas.evidence import (
     LogEvidence,
 )
 
-
-TRACE_ID_PATTERN = re.compile(
-    r"^[0-9a-f]{32}$"
-)
+TRACE_ID_PATTERN = re.compile(r"^[0-9a-f]{32}$")
 
 
 class LokiClient:
-
     def __init__(
         self,
         base_url: str,
@@ -28,15 +24,10 @@ class LokiClient:
         trace_id: str,
     ) -> list[LogEvidence]:
 
-        if not TRACE_ID_PATTERN.fullmatch(
-            trace_id
-        ):
+        if not TRACE_ID_PATTERN.fullmatch(trace_id):
             raise ValueError("Invalid trace ID")
 
-        query = (
-            '{service_name="payment-service"}'
-            f' | trace_id="{trace_id}"'
-        )
+        query = f'{{service_name="payment-service"}} | trace_id="{trace_id}"'
 
         end = time.time_ns()
         start = end - 60 * 60 * 1_000_000_000
@@ -45,7 +36,6 @@ class LokiClient:
             timeout=self.timeout,
             follow_redirects=False,
         ) as client:
-
             response = await client.get(
                 f"{self.base_url}/loki/api/v1/query_range",
                 params={
@@ -66,12 +56,8 @@ class LokiClient:
 
         evidence = []
 
-        for stream in payload.get(
-            "data", {}
-        ).get("result", []):
-
+        for stream in payload.get("data", {}).get("result", []):
             for value in stream.get("values", []):
-
                 timestamp, message = value[:2]
 
                 evidence.append(

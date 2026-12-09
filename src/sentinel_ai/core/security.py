@@ -73,7 +73,9 @@ def decode_access_token(token: str, settings: Settings) -> AuthenticatedUser:
 
 
 async def get_current_user(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)
+    ],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> AuthenticatedUser:
     """Extract and validate the authenticated principal from Bearer token."""

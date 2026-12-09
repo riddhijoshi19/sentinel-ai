@@ -14,29 +14,25 @@ from mcp.client.streamable_http import (
 @pytest.mark.asyncio
 async def test_real_mcp_server():
 
-    async with streamablehttp_client(
-        "http://127.0.0.1:8002/mcp"
-    ) as (read, write, _):
-
-        async with ClientSession(
+    async with (
+        streamablehttp_client("http://127.0.0.1:8002/mcp") as (read, write, _),
+        ClientSession(
             read,
             write,
-        ) as session:
+        ) as session,
+    ):
+        await session.initialize()
 
-            await session.initialize()
+        tools = await session.list_tools()
 
-            tools = await session.list_tools()
+        names = {tool.name for tool in tools.tools}
 
-            names = {
-                tool.name for tool in tools.tools
-            }
+        assert "get_payment_error_rate" in names
 
-            assert "get_payment_error_rate" in names
+        result = await session.call_tool(
+            "get_payment_error_rate",
+            arguments={},
+        )
 
-            result = await session.call_tool(
-                "get_payment_error_rate",
-                arguments={},
-            )
-
-            assert not result.isError
-            assert result.content
+        assert not result.isError
+        assert result.content
