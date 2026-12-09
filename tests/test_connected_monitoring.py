@@ -128,8 +128,11 @@ def test_public_mode_rejects_insecure_defaults(monkeypatch):
     monkeypatch.setenv("SENTINEL_ENVIRONMENT", "production")
     get_settings.cache_clear()
     try:
-        with TestClient(app):
-                pass
+        with (
+            pytest.raises(RuntimeError, match="Production requires"),
+            TestClient(app),
+        ):
+            pass
     finally:
         get_settings.cache_clear()
 
@@ -165,29 +168,25 @@ async def test_mcp_http_transport_with_controlled_metrics(connected, monkeypatch
             ) as (read, write, _),
             ClientSession(read, write) as session,
         ):
-    # existing test body
-                    async with ClientSession(read, write) as session:
-                        await session.initialize()
-                        tools = {
-                            tool.name for tool in (await session.list_tools()).tools
-                        }
-                        target = (
-                            "get_service_error_rate"
-                            if connected
-                            else "get_payment_error_rate"
-                        )
-                        assert target in tools
-                        if connected:
-                            assert tools == {target}
-                        result = await session.call_tool(
-                            target, arguments={"minutes": 5} if connected else {}
-                        )
-                        assert not result.isError
-                        assert "17.5" in result.content[0].text
-                        assert (
-                            'job="booking-service"' in query.await_args.args[0]
-                            if connected
-                            else 'job="payment-service"' in query.await_args.args[0]
-                        )
+            await session.initialize()
+            tools = {tool.name for tool in (await session.list_tools()).tools}
+            target = (
+                "get_service_error_rate"
+                if connected
+                else "get_payment_error_rate"
+            )
+            assert target in tools
+            if connected:
+                assert tools == {target}
+            result = await session.call_tool(
+                target, arguments={"minutes": 5} if connected else {}
+            )
+            assert not result.isError
+            assert "17.5" in result.content[0].text
+            assert (
+                'job="booking-service"' in query.await_args.args[0]
+                if connected
+                else 'job="payment-service"' in query.await_args.args[0]
+            )
     finally:
         get_settings.cache_clear()
