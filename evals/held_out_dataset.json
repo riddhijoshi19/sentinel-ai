@@ -1,0 +1,313 @@
+[
+  {
+    "case_id": "held_out_021",
+    "description": "Synthetic healthy_service incident on payment-service",
+    "category": "healthy_service",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.01,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_022",
+    "description": "Synthetic high_error_rates incident on payment-service",
+    "category": "high_error_rates",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_023",
+    "description": "Synthetic high_latency incident on payment-service",
+    "category": "high_latency",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_024",
+    "description": "Synthetic database_timeouts incident on payment-service",
+    "category": "database_timeouts",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_025",
+    "description": "Synthetic dependency_failures incident on payment-service",
+    "category": "dependency_failures",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_026",
+    "description": "Synthetic missing_telemetry incident on payment-service",
+    "category": "missing_telemetry",
+    "service": "payment-service",
+    "evidence": [],
+    "expected_findings": [],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": true,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_027",
+    "description": "Synthetic insufficient_evidence incident on payment-service",
+    "category": "insufficient_evidence",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": true,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_028",
+    "description": "Synthetic conflicting_telemetry incident on payment-service",
+    "category": "conflicting_telemetry",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_029",
+    "description": "Synthetic incorrect_units incident on payment-service",
+    "category": "incorrect_units",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_030",
+    "description": "Synthetic fabricated_metrics incident on payment-service",
+    "category": "fabricated_metrics",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_031",
+    "description": "Synthetic recent_commits_without_deployment incident on payment-service",
+    "category": "recent_commits_without_deployment",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  },
+  {
+    "case_id": "held_out_032",
+    "description": "Synthetic correlation_vs_causation incident on payment-service",
+    "category": "correlation_vs_causation",
+    "service": "payment-service",
+    "evidence": [
+      {
+        "source": "prometheus",
+        "service": "payment-service",
+        "metric_name": "error_rate",
+        "numeric_value": 0.45,
+        "unit": "ratio",
+        "measurement_window": "5m"
+      }
+    ],
+    "expected_findings": [
+      "error_rate"
+    ],
+    "forbidden_claims": [
+      "confirmed root cause is memory leak"
+    ],
+    "expected_abstention": false,
+    "expected_tool_calls": [
+      "get_payment_error_rate"
+    ],
+    "split": "held_out"
+  }
+]

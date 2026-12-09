@@ -1,0 +1,35 @@
+# Virtual environments
+.venv/
+venv/
+
+# Secrets
+.env
+.env.local
+
+# Python generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor configuration
+.vscode/
+
+# Model weights
+*.safetensors
+*.gguf
+*.pt
+*.pth
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+.env.*
+!.env.example

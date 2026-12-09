@@ -1,0 +1,54 @@
+[project]
+name = "sentinel-ai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Riddhi Joshi", email = "riddhijoshi5900@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "celery>=5.7.0",
+    "fastapi>=0.165.1",
+    "httpx>=0.29.0",
+    "langchain>=1.5.2",
+    "langchain-mcp-adapters>=0.1.9,<0.4",
+    "langchain-openai>=1.8.7",
+    "langgraph>=1.2.25",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "mcp>=1.12,<2",
+    "opentelemetry-api>=1.45.3",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.3",
+    "opentelemetry-instrumentation-fastapi>=0.66b3",
+    "opentelemetry-instrumentation-httpx>=0.66b3",
+    "opentelemetry-sdk>=1.45.3",
+    "psycopg[binary,pool]>=3.3.10",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "redis>=8.2.0",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+sentinel-ai = "sentinel_ai:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"

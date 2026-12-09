@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests
+      - run: uv run mypy src/sentinel_ai/schemas/grounding.py src/sentinel_ai/agents/evidence_registry.py src/sentinel_ai/agents/grounding.py src/sentinel_ai/agents/verifier.py src/sentinel_ai/evaluation src/sentinel_ai/core/security.py src/sentinel_ai/core/rate_limit.py src/sentinel_ai/services/jobs.py src/sentinel_ai/api/auth.py
+      - run: uv run pytest -k "not test_mcp_client"

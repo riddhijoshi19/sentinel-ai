@@ -1,0 +1,60 @@
+# Add the Sentinel application to the telemetry stack: docker compose -f compose.yaml -f compose.app.yaml up --build
+x-sentinel-image: &sentinel-image
+  image: sentinel-ai-local:dev
+  build:
+    context: .
+    dockerfile: Dockerfile.api
+
+services:
+  api:
+    <<: *sentinel-image
+    environment:
+      SENTINEL_ENVIRONMENT: ${SENTINEL_ENVIRONMENT:-development}
+      SENTINEL_LLM_API_KEY: ${SENTINEL_LLM_API_KEY:-}
+      SENTINEL_LLM_MODEL: ${SENTINEL_LLM_MODEL:-gpt-6-luna}
+      SENTINEL_JWT_SECRET_KEY: ${SENTINEL_JWT_SECRET_KEY:-dev-insecure-secret-change-in-prod}
+      SENTINEL_OPERATOR_USERNAME: ${SENTINEL_OPERATOR_USERNAME:-operator}
+      SENTINEL_OPERATOR_PASSWORD_HASH: ${SENTINEL_OPERATOR_PASSWORD_HASH:-}
+      SENTINEL_OBSERVABILITY_MCP_URL: http://mcp:8002/mcp
+      SENTINEL_CUSTOM_MCP_URL: ${SENTINEL_DOCKER_CUSTOM_MCP_URL:-}
+      SENTINEL_CUSTOM_SERVICE: ${SENTINEL_CUSTOM_SERVICE:-booking-service}
+    depends_on:
+      mcp:
+        condition: service_started
+
+  mcp:
+    <<: *sentinel-image
+    command: ["python", "-m", "sentinel_ai.mcp_servers.observability"]
+    healthcheck:
+      disable: true
+    environment:
+      SENTINEL_MCP_BIND_HOST: "0.0.0.0"
+      SENTINEL_PROMETHEUS_URL: http://prometheus:9090
+      SENTINEL_JAEGER_URL: http://jaeger:16686
+      SENTINEL_LOKI_URL: http://loki:3100
+    depends_on: [prometheus, jaeger, loki]
+
+  connected-mcp:
+    <<: *sentinel-image
+    profiles: ["connected"]
+    command: ["python", "-m", "sentinel_ai.mcp_servers.connected"]
+    healthcheck:
+      disable: true
+    environment:
+      SENTINEL_MCP_BIND_HOST: "0.0.0.0"
+      SENTINEL_CUSTOM_PROMETHEUS_URL: ${SENTINEL_CUSTOM_PROMETHEUS_URL:-}
+      SENTINEL_CUSTOM_PROMETHEUS_TOKEN: ${SENTINEL_CUSTOM_PROMETHEUS_TOKEN:-}
+      SENTINEL_CUSTOM_SERVICE: ${SENTINEL_CUSTOM_SERVICE:-booking-service}
+      SENTINEL_CUSTOM_PROMETHEUS_JOB: ${SENTINEL_CUSTOM_PROMETHEUS_JOB:-booking-service}
+      SENTINEL_CUSTOM_REQUEST_COUNTER: ${SENTINEL_CUSTOM_REQUEST_COUNTER:-http_requests_total}
+      SENTINEL_CUSTOM_STATUS_LABEL: ${SENTINEL_CUSTOM_STATUS_LABEL:-status}
+
+  dashboard:
+    build: ./frontend
+    environment:
+      SENTINEL_API_UPSTREAM: http://api:8000
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
