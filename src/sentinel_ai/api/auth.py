@@ -37,8 +37,8 @@ async def login(
     payload: LoginRequest,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> TokenResponse:
+    record: tuple[str, Role, str] | None = None
     if settings.environment == "production":
-        record = None
         if (
             payload.username == settings.operator_username
             and settings.operator_password_hash
